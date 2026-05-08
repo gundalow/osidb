@@ -590,7 +590,7 @@ class Affect(
             # only Bugzilla BTS is supported
             return
 
-        if ps_module.component_overrides and component in ps_module.component_overrides:
+        if ps_module.has_component_override(component):
             # PSComponent is being overridden for BTS; assume its correct
             return
 

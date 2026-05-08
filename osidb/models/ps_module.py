@@ -1,3 +1,4 @@
+import re
 import uuid
 from typing import Union
 
@@ -109,14 +110,42 @@ class PsModule(NullStrFieldsMixin, ValidateMixin):
             else None
         )
 
+    def _find_override_match(self, component):
+        """
+        Find an override entry for the given component.
+
+        Tries exact match first, then falls back to wildcard patterns
+        (keys containing ``*``).  Uses the same regex convention as
+        component_cc wildcard matching in cc.py.
+        """
+        if not self.component_overrides:
+            return None
+        override = self.component_overrides.get(component)
+        if override is not None:
+            return override
+        for pattern, value in self.component_overrides.items():
+            if "*" in pattern:
+                re_pattern = re.escape(pattern).replace("\\*", ".+")
+                if re.match(re_pattern, component):
+                    return value
+        return None
+
+    def has_component_override(self, component) -> bool:
+        return self._find_override_match(component) is not None
+
+    def get_component_override(self, component) -> Union[str, None]:
+        """
+        Get the overridden component name, handling both string
+        and dict override values.
+        """
+        override = self._find_override_match(component)
+        if override is not None:
+            return override["component"] if isinstance(override, dict) else override
+
     def subcomponent(self, component) -> Union[str, None]:
         """
         return the subcomponent for the given component or None if not present
         """
-        if (
-            self.component_overrides
-            and component in self.component_overrides
-            and isinstance(self.component_overrides[component], dict)
-            and self.component_overrides[component].get("sub_component")
-        ):
-            return self.component_overrides[component]["sub_component"]
+        override = self._find_override_match(component)
+        if isinstance(override, dict) and override.get("sub_component"):
+            return override["sub_component"]

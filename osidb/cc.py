@@ -291,13 +291,8 @@ class BugzillaAffectCCBuilder(BaseAffectCCBuilder):
             identity:            podman -> podman
 
         """
-        if (
-            self.ps_module_obj.component_overrides
-            and self.ps_component in self.ps_module_obj.component_overrides
-        ):
-            override = self.ps_module_obj.component_overrides[self.ps_component]
-            if override is not None:
-                return override["component"] if isinstance(override, dict) else override
+        if self.ps_module_obj.has_component_override(self.ps_component):
+            return self.ps_module_obj.get_component_override(self.ps_component)
 
         elif "/" in self.ps_component:
             return self.ps_component.split("/")[-1]

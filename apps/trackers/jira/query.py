@@ -233,16 +233,9 @@ class OldTrackerJiraQueryBuilder(TrackerQueryBuilder):
         # Component override, mirrors SFM2
         what_component = "component"  # just to display correct exception msg when component is not found
 
-        if (
-            self.ps_module.component_overrides
-            and self.ps_component in self.ps_module.component_overrides
-        ):
+        if self.ps_module.has_component_override(self.ps_component):
             what_component = "overridden component"
-            override = self.ps_module.component_overrides[self.ps_component]
-            if override is not None:
-                component = (
-                    override["component"] if isinstance(override, dict) else override
-                )
+            component = self.ps_module.get_component_override(self.ps_component)
         elif (parsed_bz_component := self.extract_package_from_module()) is not None:
             # RHEL-specific modular ps_component splitting
             what_component = "modular rpm component"
